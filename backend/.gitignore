@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+env/
+venv/
+
+# Env
+.env
+.env.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+nohup.out
+frontend.log
+
+# Uploads / Data
+uploads/
+documentos/archivos/
+static/
+
+# Secrets
+r/superadmin/i.a/clave.txt
+
+# Three.js
+r/*/animaciones3d/three.js/
+
+# Node
+node_modules/
