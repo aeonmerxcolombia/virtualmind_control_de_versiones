@@ -453,7 +453,7 @@
         notas: newTask.notes
       };
 
-      const result = await apiCallTarea('POST', '/tareas-ia/', apiTask);
+      const result = await apiCallTarea('POST', '/staging/tareas-ia/', apiTask);
       if (result && result.id) {
         newTask.id = result.id;
         newTask.created_at = result.fecha_creacion;
@@ -472,7 +472,7 @@
       if (task) {
         task.status = 'in_progress';
         task.updated_at = new Date().toISOString();
-        await apiCallTarea('PUT', `/tareas-ia/${id}`, { estado: 'in_progress' });
+        await apiCallTarea('PUT', `/staging/tareas-ia/${id}`, { estado: 'in_progress' });
         saveTasks();
         renderTasks();
       }
@@ -484,7 +484,7 @@
       if (task) {
         task.status = 'completed';
         task.updated_at = new Date().toISOString();
-        await apiCallTarea('PUT', `/tareas-ia/${id}`, { estado: 'completed' });
+        await apiCallTarea('PUT', `/staging/tareas-ia/${id}`, { estado: 'completed' });
         saveTasks();
         renderTasks();
         
@@ -533,7 +533,7 @@
         task.notes = document.getElementById('editNotes').value;
         task.updated_at = new Date().toISOString();
         
-        await apiCallTarea('PUT', `/tareas-ia/${id}`, {
+        await apiCallTarea('PUT', `/staging/tareas-ia/${id}`, {
           descripcion: task.description,
           prioridad: task.priority,
           categoria: task.category,
@@ -554,7 +554,7 @@
       btn.innerHTML = '⏳';
       btn.disabled = true;
       
-      const result = await apiCallTarea('POST', `/orquestador-ia/disparar?tarea_id=${id}`);
+      const result = await apiCallTarea('POST', `/staging/orquestador-ia/disparar?tarea_id=${id}`);
       
       if (result && result.status === 'dispatched') {
         const task = tasks.find(t => t.id === id);
@@ -584,7 +584,7 @@
     // Delete task
     async function deleteTask(id) {
       if (confirm('¿Estás seguro de eliminar esta tarea?')) {
-        await apiCallTarea('DELETE', `/tareas-ia/${id}`);
+        await apiCallTarea('DELETE', `/staging/tareas-ia/${id}`);
         tasks = tasks.filter(t => t.id !== id);
         saveTasks();
         renderTasks();
