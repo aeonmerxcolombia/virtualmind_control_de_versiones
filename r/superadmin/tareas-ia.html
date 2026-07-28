@@ -6,10 +6,10 @@
   <title>Gestor de Tareas de Desarrollo para la IA - VirtualMind</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/js/fetch-con-token.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Verdana&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Inter', sans-serif; }
-    .gradient-bg { background: linear-gradient(135deg, #1a365d 0%, #2c5282 100%); }
+    body { font-family: Verdana, sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, #87CEEB 0%, #B0E0E6 100%); }
     .card { transition: all 0.3s ease; }
     .card:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
     .priority-high { border-left: 4px solid #ef4444; }
@@ -23,6 +23,7 @@
     .ai-thinking { animation: pulse 1.5s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
   </style>
+<link rel="stylesheet" href="/staging/css/flat-white-blue.css">
 </head>
 <body class="bg-slate-100 min-h-screen">
   
@@ -230,14 +231,14 @@
   </div>
 
   <script>
-    const API_URL = 'https://gestordecursos.pegui.edu.co:8000';
+    const API_URL = '';
     let tasks = [];
     let currentFilter = 'all';
     
     async function loadTasks() {
       try {
         const token = localStorage.getItem('token') || '';
-        const response = await fetch(`${API_URL}/tareas-ia/`, {
+        const response = await fetch(`/staging/tareas-ia/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {
@@ -290,7 +291,7 @@
           }
         };
         if (body) options.body = JSON.stringify(body);
-        const response = await fetch(`${API_URL}${endpoint}`, options);
+        const response = await fetch(`/staging${endpoint}`, options);
         if (!response.ok) {
           console.error('API Error:', response.status, await response.text());
           return null;
