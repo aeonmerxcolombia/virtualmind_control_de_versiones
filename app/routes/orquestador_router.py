@@ -12,7 +12,7 @@ urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 
 router = APIRouter(prefix="/orquestador-ia", tags=["orquestador-ia"])
 
-URL_API_LOCAL = "https://localhost:8000/tareas-ia"
+URL_API_LOCAL = "http://localhost:8003/tareas-ia"
 
 RUTAS_PROYECTO = {
     "backend": "/home/ubuntu/backend",
@@ -39,7 +39,7 @@ def ejecutar_agente_en_segundo_plano(tarea_id: int, directorio_trabajo: str, ins
         task_description=instrucciones_texto,
         task_id=tarea_id,
         work_dir=directorio_trabajo,
-        timeout=150,
+        timeout=300,
         log_prefix="opencode_tarea",
     )
 
