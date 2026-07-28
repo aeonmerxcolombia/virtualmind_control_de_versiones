@@ -1,6 +1,10 @@
 .env
 .env.local
 
+# Virtual environment
+env/
+env.staging/
+
 # Three.js vendored copies (have their own .git)
 r/*/animaciones3d/three.js/
 
@@ -10,3 +14,15 @@ r/superadmin/i.a/clave.txt
 # Large log files
 frontend.log
 nohup.out
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node
+node_modules/
+
+# Logs
+*.log

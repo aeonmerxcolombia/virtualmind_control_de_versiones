@@ -1,0 +1,79 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Virtualmind Course</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+  body { margin: 0; padding: 0; background: #ffffff; }
+  .bloque-container { width: 100%; box-sizing: border-box; overflow-x: hidden; }
+  .bloque-inner { max-width: 1000px; margin: 0 auto; width: 100%; padding-left: 20px; padding-right: 20px; box-sizing: border-box; }
+  .rich-text-content p { font-size: 1.15rem; line-height: 1.8; margin-bottom: 1.2rem; word-wrap: break-word; color: inherit; }
+  .rich-text-content h1, .rich-text-content h2, .rich-text-content h3 { font-weight: 700; line-height: 1.3; word-wrap: break-word; margin-top: 0; color: inherit; }
+
+  /* HOTSPOTS */
+  .hotspot-container { position: absolute; transform: translate(-50%, -50%); z-index: 5; }
+  .hotspot-marker { position: relative; cursor: pointer; transition: transform 0.2s; }
+  .hotspot-marker:hover { transform: scale(1.1); }
+  .hotspot-pulse { position: absolute; top: -6px; left: -6px; right: -6px; bottom: -6px; border-radius: 50%; background: rgba(255,255,255,0.4); z-index: -1; animation: pulse 2s infinite; pointer-events: none;}
+  @keyframes pulse { 0% { transform: scale(0.8); opacity: 1; } 100% { transform: scale(1.5); opacity: 0; } }
+  .hotspot-tooltip { position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%) translateY(10px); background: white; padding: 20px; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); width: 280px; opacity: 0; visibility: hidden; transition: all 0.2s ease; z-index: 20; border-bottom: 3px solid; color: #111827; }
+  .hotspot-tooltip::after { content: ''; position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%); border-width: 8px 8px 0; border-style: solid; border-color: inherit; border-bottom-color: transparent !important; border-left-color: transparent !important; border-right-color: transparent !important; }
+  .hotspot-container:hover .hotspot-tooltip { opacity: 1; visibility: visible; transform: translateX(-50%) translateY(0); }
+
+  /* ACORDEON */
+  .rise-accordion { background: #fff; margin-bottom: 10px; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.05); border: 1px solid #e5e7eb; cursor: pointer;}
+  .rise-accordion summary { padding: 20px 25px; font-size: 1.1rem; font-weight: 600; outline: none; list-style: none; display: flex; justify-content: space-between; color: inherit; align-items: center; }
+  .rise-accordion summary::-webkit-details-marker { display: none; }
+  .rise-accordion summary::after { content: '+'; font-size: 1.5rem; opacity: 0.6; font-weight: 300; transition: transform 0.2s; }
+  .rise-accordion[open] summary::after { transform: rotate(45deg); }
+  .rise-accordion-content { padding: 0 25px 25px 25px; line-height: 1.7; font-size: 1.05rem; opacity: 0.8; border-top: 1px solid #f3f4f6; margin-top: 10px; padding-top: 20px;}
+
+  /* QUIZ */
+  .rise-quiz-btn { display: flex; align-items: center; gap: 15px; width: 100%; padding: 15px 20px; background: rgba(255,255,255,0.8); border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; text-align: left; font-size: 1.05rem; transition: 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); color: inherit; font-family: inherit;}
+  .rise-quiz-btn:hover { background: #f9fafb; border-color: #d1d5db; }
+  .rise-quiz-radio { width: 20px; height: 20px; border: 2px solid #d1d5db; border-radius: 50%; flex-shrink: 0; }
+
+  /* FLASHCARDS */
+  .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 25px; perspective: 1000px; }
+  .flashcard { height: 280px; background: transparent; cursor: pointer; perspective: 1000px; }
+  .flashcard-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1); transform-style: preserve-3d; border-radius: 12px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px; box-sizing: border-box; }
+  .flashcard-front { background-color: #ffffff; color: #111827; border: 1px solid #e5e7eb; }
+  .flashcard-back { transform: rotateY(180deg); color: white; }
+
+  /* OTROS COMPONENTES */
+  .checklist-item { display: flex; align-items: center; gap: 15px; padding: 15px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+  .checklist-item:hover { border-color: #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+  .checklist-box { width: 24px; height: 24px; border: 2px solid #d1d5db; border-radius: 6px; display: flex; align-items: center; justify-content: center; transition: 0.2s; color: white;}
+  .checklist-item.checked .checklist-box { border-color: inherit; background-color: inherit; }
+  .checklist-item.checked .checklist-text { text-decoration: line-through; opacity: 0.6; }
+
+  .btn-cta { display: inline-block; padding: 16px 35px; font-size: 1.1rem; font-weight: 700; color: white; text-decoration: none; border-radius: 50px; transition: 0.3s; box-shadow: 0 10px 20px -5px rgba(0,0,0,0.3); font-family: inherit;}
+  .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 15px 25px -5px rgba(0,0,0,0.4); }
+
+  .code-block { background: #1e1e1e; color: #d4d4d4; padding: 20px; border-radius: 8px; font-family: monospace; overflow-x: auto; font-size: 0.9rem;}
+  .alert-box { padding: 20px; border-radius: 8px; border-left: 4px solid; margin: 15px 0;}
+  .alert-info { background: #eff6ff; border-color: #3b82f6; color: #1e3a8a;}
+  .alert-warning { background: #fffbeb; border-color: #f59e0b; color: #92400e;}
+  .alert-danger { background: #fef2f2; border-color: #ef4444; color: #991b1b;}
+
+  @media (max-width: 768px) {
+    .rich-text-content h1 { font-size: 2.5rem !important; }
+    .rich-text-content h2 { font-size: 1.8rem !important; }
+    .bloque-inner { padding-left: 15px; padding-right: 15px; }
+  }
+  
+  /* 🖨️ FIX IMPRESIÓN PDF 100% VISIBLE (HACKING THE OVERFLOW) */
+  @media print {
+    html, body, #root { height: auto !important; overflow: visible !important; display: block !important; }
+    .app-container, .main-flex-container, .canvas-scroll-container {
+      height: auto !important;
+      overflow: visible !important;
+      display: block !important;
+      position: static !important;
+    }
+    .header-top, .controles-left, .controles-right, .rise-add-btn, .progress-bar-container, .btn-tool { display: none !important; }
+    .device-wrapper { max-width: 100% !important; width: 100% !important; border: none !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important;}
+    body, html, .bloque-container { background: white !important; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+    .bloque-container { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style></head><body><div class="bloque-container" style="background:transparent; padding-top:40px; padding-bottom:40px; font-family:'Inter', sans-serif; color:#111827;"><div class="bloque-inner rich-text-content"><h1 style="font-size:3.5rem; text-align:center; margin:20px 0; font-weight:800; letter-spacing:-0.05em;">Declaración Principal</h1></div></div><div class="bloque-container" style="background:transparent; padding-top:40px; padding-bottom:40px; font-family:'Inter', sans-serif; color:#111827;"><div class="bloque-inner rich-text-content"><p>Escribe aquí tu contenido textual.</p></div></div>
+<script id="vm-state" type="application/json">%5B%7B%22tipo%22%3A%22contenido_libre%22%2C%22tema%22%3A%22Declaraci%C3%B3n%22%2C%22contenido%22%3A%7B%22titulo%22%3A%22%22%2C%22html%22%3A%22%3Ch1%20style%3D%5C%22font-size%3A3.5rem%3B%20text-align%3Acenter%3B%20margin%3A20px%200%3B%20font-weight%3A800%3B%20letter-spacing%3A-0.05em%3B%5C%22%3EDeclaraci%C3%B3n%20Principal%3C%2Fh1%3E%22%7D%2C%22estilos%22%3A%7B%22transicion%22%3A%22fade-in-up%22%2C%22background%22%3A%22transparent%22%2C%22paddingTop%22%3A%2240%22%2C%22paddingBottom%22%3A%2240%22%2C%22fontFamily%22%3A%22Inter%22%2C%22color%22%3A%22%23111827%22%7D%2C%22id%22%3A%22block_1775425020287%22%7D%2C%7B%22tipo%22%3A%22contenido_libre%22%2C%22tema%22%3A%22P%C3%A1rrafo%22%2C%22contenido%22%3A%7B%22titulo%22%3A%22%22%2C%22html%22%3A%22%3Cp%3EEscribe%20aqu%C3%AD%20tu%20contenido%20textual.%3C%2Fp%3E%22%7D%2C%22estilos%22%3A%7B%22transicion%22%3A%22fade-in-up%22%2C%22background%22%3A%22transparent%22%2C%22paddingTop%22%3A%2240%22%2C%22paddingBottom%22%3A%2240%22%2C%22fontFamily%22%3A%22Inter%22%2C%22color%22%3A%22%23111827%22%7D%2C%22id%22%3A%22block_1775425020288%22%7D%5D</script></body></html>

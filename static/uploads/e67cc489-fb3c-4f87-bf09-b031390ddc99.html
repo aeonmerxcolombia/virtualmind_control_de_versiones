@@ -1,0 +1,636 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Virtualmind Course</title><style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap');
+
+  .app-container { transition: all 0.3s ease; }
+  .canvas-scroll-container::-webkit-scrollbar { width: 8px; }
+  .canvas-scroll-container::-webkit-scrollbar-track { background: #f1f5f9; }
+  .canvas-scroll-container::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+  .canvas-scroll-container::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  
+  @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(1.2); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes popIn { from { opacity: 0; transform: translateX(-50%) translateY(10px) scale(0.9); } to { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); } }
+  @keyframes headerGlow { 0% { opacity: 0.5; } 100% { opacity: 1; } }
+
+  .cmd-item:hover { transform: translateX(5px); }
+  .fab-btn:active { transform: scale(0.9); }
+  
+  /* Header Premium Styles */
+  .vm-header { 
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 4px 30px rgba(0,0,0,0.3);
+  }
+  .vm-header-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .vm-header-btn:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.2);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .vm-header-btn.icon-only {
+    padding: 7px 9px;
+    width: 34px;
+    height: 34px;
+    justify-content: center;
+  }
+  .vm-header-divider {
+    width: 1px;
+    height: 24px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+  }
+  .vm-header-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    padding: 4px 6px;
+  }
+
+  /* Quiz and Accordion specific styles for generated HTML */
+  .rise-accordion { margin-bottom: 10px; border: 1px solid #e5e7eb; border-radius: 8px; overflow: hidden; }
+  .rise-accordion summary { padding: 15px 20px; background: #f9fafb; font-weight: 700; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+  .rise-accordion summary::-webkit-details-marker { display: none; }
+  .rise-accordion summary::after { content: '+'; font-size: 1.2rem; }
+  .rise-accordion[open] summary::after { content: '−'; }
+  .rise-accordion-content { padding: 20px; background: #fff; border-top: 1px solid #e5e7eb; line-height: 1.6; }
+
+  .rise-quiz-btn { width: 100%; padding: 15px 20px; border: 2px solid #e5e7eb; border-radius: 8px; background: #fff; display: flex; align-items: center; gap: 15px; cursor: pointer; transition: 0.2s; font-size: 1rem; text-align: left; }
+  .rise-quiz-radio { width: 20px; height: 20px; border: 2px solid #e5e7eb; border-radius: 50%; flex-shrink: 0; }
+
+  .flashcard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; perspective: 1000px; }
+  .flashcard { height: 200px; cursor: pointer; position: relative; }
+  .flashcard-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+  .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; display: flex; align-items: center; justify-content: center; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+  .flashcard-back { transform: rotateY(180deg); color: white; }
+
+  .checklist-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 8px; cursor: pointer; transition: 0.2s; }
+  .checklist-item.checked .checklist-text { text-decoration: line-through; opacity: 0.6; }
+  .checklist-box { width: 22px; height: 22px; border: 2px solid #e5e7eb; border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; }
+
+  .btn-cta { display: inline-block; padding: 15px 35px; border-radius: 30px; color: white; text-decoration: none; font-weight: 800; font-size: 1.1rem; box-shadow: 0 10px 20px rgba(0,0,0,0.15); transition: 0.3s; }
+  .btn-cta:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0,0,0,0.2); }
+
+  .alert-box { padding: 20px 25px; border-radius: 12px; border-left: 5px solid; margin: 20px 0; }
+  .code-block { background: #1e293b; color: #e2e8f0; padding: 25px; border-radius: 12px; font-family: monospace; overflow-x: auto; margin: 20px 0; }
+  
+  .chat-container { max-width: 500px; margin: 0 auto; background: #f8fafc; border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0; }
+  .chat-header { background: #1e293b; color: #fff; padding: 15px 20px; font-weight: 700; text-align: center; }
+  .chat-messages { padding: 20px; display: flex; flex-direction: column; gap: 15px; }
+  .chat-message { display: flex; }
+  .chat-message.user { justify-content: flex-end; }
+  .chat-bubble { max-width: 80%; padding: 10px 15px; border-radius: 14px; font-size: 0.95rem; line-height: 1.4; }
+  .chat-message.user .chat-bubble { background: #3b82f6; color: #fff; border-bottom-right-radius: 2px; }
+  .chat-message.ai .chat-bubble { background: #fff; color: #1e293b; border-bottom-left-radius: 2px; border: 1px solid #e2e8f0; }
+
+  .hotspot-container { position: absolute; transform: translate(-50%, -50%); z-index: 10; cursor: pointer; }
+  .hotspot-tooltip { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%) translateY(-10px); background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 200px; opacity: 0; pointer-events: none; transition: 0.3s; border-bottom: 4px solid; }
+  .hotspot-container:hover .hotspot-tooltip { opacity: 1; transform: translateX(-50%) translateY(-20px); }
+  
+  .bloque-container { width: 100%; display: flex; justify-content: center; }
+  .bloque-inner { width: 100%; max-width: 900px; padding: 0 20px; }
+  .rich-text-content h1, .rich-text-content h2, .rich-text-content h3 { color: #111827; }
+  .rich-text-content p { line-height: 1.7; font-size: 1.1rem; }
+
+  /* Premium Anchor Buttons */
+  .vm-anchor-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08) !important;
+    background: #f8fafc !important;
+  }
+
+  /* Premium Tabs */
+  .vm-tab-trigger:hover {
+    color: #1e293b !important;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decision choices buttons hover effect */
+  .vm-choice-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+  }
+
+  /* Elite Interactive Quiz Styles */
+  .vm-quiz-option:hover:not(.disabled) {
+    transform: translateY(-2px);
+    background: #f8fafc !important;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.02) !important;
+  }
+  .vm-quiz-option.active {
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.04) !important;
+  }
+  .vm-quiz-option.success {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.05) !important;
+    color: #065f46 !important;
+  }
+  .vm-quiz-option.error {
+    border-color: #ef4444 !important;
+    background: rgba(239, 68, 68, 0.05) !important;
+    color: #991b1b !important;
+  }
+  .vm-quiz-option.correct-answer {
+    border-color: #10b981 !important;
+    background: rgba(16, 185, 129, 0.02) !important;
+  }
+  .vm-quiz-option.disabled {
+    cursor: default !important;
+    opacity: 0.8;
+  }
+</style></head><body><div id="bloque_block_1779763861247"><div class="bloque-container" style="background:transparent; padding-top:32px; padding-bottom:32px; font-family:''Outfit', 'Inter', sans-serif', sans-serif; color:#0f172a;"><div class="bloque-inner rich-text-content">
+        <div style="padding:120px 40px; background:url(https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1400) center/cover; border-radius:40px; display:flex; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden;">
+          <div style="position:absolute; inset:0; background:rgba(0,0,0,0.4);"></div>
+          <div style="position:relative; z-index:1; background:rgba(255,255,255,0.05); backdrop-filter:blur(30px); border:1px solid rgba(255,255,255,0.1); padding:60px; border-radius:40px; max-width:800px; box-shadow:0 50px 100px rgba(0,0,0,0.5);">
+            <h1 style="font-size:4rem; font-weight:900; color:#fff; margin-bottom:20px; line-height:1;">NUEVO CURSO MAESTRO</h1>
+            <p style="font-size:1.4rem; color:rgba(255,255,255,0.7); margin-bottom:40px;">Descubre el futuro de la arquitectura de datos distribuida.</p>
+            <button style="padding:16px 40px; background:#fff; color:#000; border:none; border-radius:100px; font-weight:800; cursor:pointer;">INICIAR EXPLORACIÓN</button>
+          </div>
+        </div>
+      </div></div></div><div id="bloque_block_1779763861248"><div class="bloque-container" style="background:transparent; padding-top:80px; padding-bottom:80px; font-family:''Inter', sans-serif', sans-serif; color:#111827;"><div class="bloque-inner rich-text-content"><div>Bloque tipo: bloque_texto</div></div></div></div><div id="bloque_block_1779763861249"><div class="bloque-container" style="background:transparent; padding-top:32px; padding-bottom:32px; font-family:''Outfit', 'Inter', sans-serif', sans-serif; color:#0f172a;"><div class="bloque-inner rich-text-content"><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:20px;"><div style="text-align:center; padding:20px;"><div style="font-size:3rem; font-weight:950; color:#6366f1;">50000+</div><div style="font-size:0.9rem; opacity:0.6; text-transform:uppercase;">Alumnos Impactados</div></div><div style="text-align:center; padding:20px;"><div style="font-size:3rem; font-weight:950; color:#6366f1;">1200000</div><div style="font-size:0.9rem; opacity:0.6; text-transform:uppercase;">Lecciones Completadas</div></div><div style="text-align:center; padding:20px;"><div style="font-size:3rem; font-weight:950; color:#6366f1;">85%</div><div style="font-size:0.9rem; opacity:0.6; text-transform:uppercase;">Ahorro Operativo</div></div><div style="text-align:center; padding:20px;"><div style="font-size:3rem; font-weight:950; color:#6366f1;">4.9/5</div><div style="font-size:0.9rem; opacity:0.6; text-transform:uppercase;">Satisfacción Global</div></div></div></div></div></div>
+<script id="vm-state" type="application/json">%5B%7B%22tipo%22%3A%22contenido_libre%22%2C%22nombre%22%3A%22Hero%20Glass%20Dark%22%2C%22tema%22%3A%22Hero%20Glass%20Dark%22%2C%22contenido%22%3A%7B%22html%22%3A%22%5Cn%20%20%20%20%20%20%20%20%3Cdiv%20style%3D%5C%22padding%3A120px%2040px%3B%20background%3Aurl(https%3A%2F%2Fimages.unsplash.com%2Fphoto-1451187580459-43490279c0fa%3Fw%3D1400)%20center%2Fcover%3B%20border-radius%3A40px%3B%20display%3Aflex%3B%20align-items%3Acenter%3B%20justify-content%3Acenter%3B%20text-align%3Acenter%3B%20position%3Arelative%3B%20overflow%3Ahidden%3B%5C%22%3E%5Cn%20%20%20%20%20%20%20%20%20%20%3Cdiv%20style%3D%5C%22position%3Aabsolute%3B%20inset%3A0%3B%20background%3Argba(0%2C0%2C0%2C0.4)%3B%5C%22%3E%3C%2Fdiv%3E%5Cn%20%20%20%20%20%20%20%20%20%20%3Cdiv%20style%3D%5C%22position%3Arelative%3B%20z-index%3A1%3B%20background%3Argba(255%2C255%2C255%2C0.05)%3B%20backdrop-filter%3Ablur(30px)%3B%20border%3A1px%20solid%20rgba(255%2C255%2C255%2C0.1)%3B%20padding%3A60px%3B%20border-radius%3A40px%3B%20max-width%3A800px%3B%20box-shadow%3A0%2050px%20100px%20rgba(0%2C0%2C0%2C0.5)%3B%5C%22%3E%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%3Ch1%20style%3D%5C%22font-size%3A4rem%3B%20font-weight%3A900%3B%20color%3A%23fff%3B%20margin-bottom%3A20px%3B%20line-height%3A1%3B%5C%22%3ENUEVO%20CURSO%20MAESTRO%3C%2Fh1%3E%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%3Cp%20style%3D%5C%22font-size%3A1.4rem%3B%20color%3Argba(255%2C255%2C255%2C0.7)%3B%20margin-bottom%3A40px%3B%5C%22%3EDescubre%20el%20futuro%20de%20la%20arquitectura%20de%20datos%20distribuida.%3C%2Fp%3E%5Cn%20%20%20%20%20%20%20%20%20%20%20%20%3Cbutton%20style%3D%5C%22padding%3A16px%2040px%3B%20background%3A%23fff%3B%20color%3A%23000%3B%20border%3Anone%3B%20border-radius%3A100px%3B%20font-weight%3A800%3B%20cursor%3Apointer%3B%5C%22%3EINICIAR%20EXPLORACI%C3%93N%3C%2Fbutton%3E%5Cn%20%20%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%5Cn%20%20%20%20%20%20%20%20%3C%2Fdiv%3E%5Cn%20%20%20%20%20%20%22%2C%22anclas%22%3A%5B%7B%22id%22%3A%22ancla_glass_dark_default%22%2C%22tipo%22%3A%22navegacion_ancla%22%2C%22etiqueta%22%3A%22INICIAR%20EXPLORACI%C3%93N%22%2C%22id_destino%22%3A%22%22%2C%22icono%22%3A%22Play%22%2C%22color%22%3A%22%23ffffff%22%7D%5D%7D%2C%22estilos%22%3A%7B%22transicion%22%3A%22fade-in-up%22%2C%22background%22%3A%22transparent%22%2C%22paddingTop%22%3A%2232%22%2C%22paddingBottom%22%3A%2232%22%2C%22fontFamily%22%3A%22'Outfit'%2C%20'Inter'%2C%20sans-serif%22%2C%22color%22%3A%22%230f172a%22%2C%22borderRadius%22%3A%2232%22%7D%2C%22id%22%3A%22block_1779763861247%22%7D%2C%7B%22id%22%3A%22block_1779763861248%22%2C%22tipo%22%3A%22bloque_texto%22%2C%22nombre%22%3A%22Introducci%C3%B3n%20Editorial%22%2C%22contenido%22%3A%7B%22texto%22%3A%22Heredamos%20un%20mundo%20de%20informaci%C3%B3n%2C%20pero%20nuestra%20misi%C3%B3n%20es%20transformarlo%20en%20conocimiento.%20Este%20curso%20es%20el%20primer%20paso%20hacia%20una%20nueva%20frontera%20del%20aprendizaje%20interactivo%20donde%20cada%20palabra%20cuenta%20y%20cada%20interacci%C3%B3n%20importa.%22%7D%2C%22estilos%22%3A%7B%22paddingTop%22%3A%2280%22%2C%22paddingBottom%22%3A%2280%22%2C%22background%22%3A%22transparent%22%2C%22fontFamily%22%3A%22'Inter'%2C%20sans-serif%22%7D%7D%2C%7B%22tipo%22%3A%22counter_grid%22%2C%22nombre%22%3A%22Impact%20Counters%20Elite%22%2C%22tema%22%3A%22Data%20%26%20Results%22%2C%22contenido%22%3A%7B%22items%22%3A%5B%7B%22id%22%3A1%2C%22label%22%3A%22Alumnos%20Impactados%22%2C%22value%22%3A50000%2C%22suffix%22%3A%22%2B%22%2C%22icon%22%3A%22Users%22%7D%2C%7B%22id%22%3A2%2C%22label%22%3A%22Lecciones%20Completadas%22%2C%22value%22%3A1200000%2C%22suffix%22%3A%22%22%2C%22icon%22%3A%22CheckCircle%22%7D%2C%7B%22id%22%3A3%2C%22label%22%3A%22Ahorro%20Operativo%22%2C%22value%22%3A85%2C%22suffix%22%3A%22%25%22%2C%22icon%22%3A%22TrendingUp%22%7D%2C%7B%22id%22%3A4%2C%22label%22%3A%22Satisfacci%C3%B3n%20Global%22%2C%22value%22%3A4.9%2C%22suffix%22%3A%22%2F5%22%2C%22icon%22%3A%22Sparkles%22%7D%5D%7D%2C%22estilos%22%3A%7B%22transicion%22%3A%22fade-in-up%22%2C%22background%22%3A%22transparent%22%2C%22paddingTop%22%3A%2232%22%2C%22paddingBottom%22%3A%2232%22%2C%22fontFamily%22%3A%22'Outfit'%2C%20'Inter'%2C%20sans-serif%22%2C%22color%22%3A%22%230f172a%22%2C%22borderRadius%22%3A%2232%22%7D%2C%22id%22%3A%22block_1779763861249%22%7D%5D</script>
+
+    <script>
+      // 🚀 Virtualmind Telemetry and SCORM System
+      var LMS_API = null;
+      var SCORM_TYPE = null; // '1.2' o '2004'
+      var isLMSActive = false;
+
+      function findLMSAPI(w) {
+        try {
+          while (w.API == null && w.API_1484_11 == null && w.parent != null && w.parent != w) {
+            w = w.parent;
+          }
+          if (w.API) {
+            LMS_API = w.API;
+            SCORM_TYPE = '1.2';
+          } else if (w.API_1484_11) {
+            LMS_API = w.API_1484_11;
+            SCORM_TYPE = '2004';
+          }
+        } catch (e) {
+          console.error("Telemetry API discovery blocked by cross-origin security", e);
+        }
+        return LMS_API;
+      }
+
+      function initTelemetry() {
+        findLMSAPI(window);
+        if (LMS_API) {
+          isLMSActive = true;
+          console.log('Virtualmind Telemetry Active: Connected to SCORM ' + SCORM_TYPE + ' LMS');
+          
+          if (SCORM_TYPE === '1.2') {
+            LMS_API.LMSInitialize("");
+            var bookmark = LMS_API.LMSGetValue("cmi.core.lesson_location");
+            if (bookmark) {
+              setTimeout(function() { scrollToElement(bookmark); }, 1200);
+            }
+          } else {
+            LMS_API.Initialize("");
+            var bookmark = LMS_API.GetValue("cmi.location");
+            if (bookmark) {
+              setTimeout(function() { scrollToElement(bookmark); }, 1200);
+            }
+          }
+        } else {
+          console.log('Virtualmind Telemetry Active: Standalone Mode (No LMS detected)');
+        }
+      }
+
+      function scrollToElement(id) {
+        var el = document.getElementById('bloque_' + id) || document.getElementById(id);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function reportLMSScore(score) {
+        if (!isLMSActive) return;
+        score = Math.round(score);
+        console.log('Telemetry sending score: ' + score);
+        if (SCORM_TYPE === '1.2') {
+          LMS_API.LMSSetValue("cmi.core.score.raw", score.toString());
+          if (score >= 70) {
+            LMS_API.LMSSetValue("cmi.core.lesson_status", "passed");
+          }
+          LMS_API.LMSCommit("");
+        } else {
+          LMS_API.SetValue("cmi.score.raw", score.toString());
+          if (score >= 70) {
+            LMS_API.SetValue("cmi.success_status", "passed");
+            LMS_API.SetValue("cmi.completion_status", "completed");
+          }
+          LMS_API.Commit("");
+        }
+      }
+
+      function saveLMSLocation(id) {
+        if (!isLMSActive) return;
+        console.log('Telemetry bookmark saved: ' + id);
+        if (SCORM_TYPE === '1.2') {
+          LMS_API.LMSSetValue("cmi.core.lesson_location", id);
+          LMS_API.LMSCommit("");
+        } else {
+          LMS_API.SetValue("cmi.location", id);
+          LMS_API.Commit("");
+        }
+      }
+
+      function setLMSCompleted() {
+        if (!isLMSActive) return;
+        console.log('Telemetry course read completely!');
+        if (SCORM_TYPE === '1.2') {
+          var currentStatus = LMS_API.LMSGetValue("cmi.core.lesson_status");
+          if (currentStatus !== 'completed' && currentStatus !== 'passed') {
+            LMS_API.LMSSetValue("cmi.core.lesson_status", "completed");
+            LMS_API.LMSCommit("");
+          }
+        } else {
+          var currentStatus = LMS_API.GetValue("cmi.completion_status");
+          if (currentStatus !== 'completed') {
+            LMS_API.SetValue("cmi.completion_status", "completed");
+            LMS_API.Commit("");
+          }
+        }
+      }
+
+      window.addEventListener('load', function() {
+        initTelemetry();
+      });
+
+      window.addEventListener('unload', function() {
+        if (isLMSActive) {
+          if (SCORM_TYPE === '1.2') {
+            LMS_API.LMSFinish("");
+          } else {
+            LMS_API.Terminate("");
+          }
+        }
+      });
+
+      // 👁️ Scroll Observer for Telemetry Bookmarks
+      var activeBlockId = null;
+      var observerOptions = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.4
+      };
+
+      var telemetryObserver = new IntersectionObserver(function(entries) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            var rawId = entry.target.id;
+            if (rawId && rawId.startsWith('bloque_')) {
+              var cleanId = rawId.replace('bloque_', '');
+              if (activeBlockId !== cleanId) {
+                activeBlockId = cleanId;
+                saveLMSLocation(cleanId);
+              }
+            }
+          }
+        });
+      }, observerOptions);
+
+      document.querySelectorAll('.bloque-container').forEach(function(el) {
+        var parent = el.parentElement;
+        if (parent && parent.id && parent.id.startsWith('bloque_')) {
+          telemetryObserver.observe(parent);
+        }
+      });
+
+      // 📜 Reading Progress Tracker
+      var maxScrollPercentage = 0;
+      var readingCompletedReported = false;
+
+      window.addEventListener('scroll', function() {
+        var scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+        var scrollHeight = document.documentElement.scrollHeight;
+        var clientHeight = document.documentElement.clientHeight;
+        var totalScrollable = scrollHeight - clientHeight;
+        
+        if (totalScrollable > 80) {
+          var pct = (scrollTop / totalScrollable) * 100;
+          if (pct > maxScrollPercentage) {
+            maxScrollPercentage = pct;
+            if (maxScrollPercentage >= 90 && !readingCompletedReported) {
+              readingCompletedReported = true;
+              setLMSCompleted();
+            }
+          }
+        }
+      });
+
+      // 🚀 Anchor Smooth Scrolling
+      document.addEventListener('click', e => {
+        const link = e.target.closest('a');
+        if (link && link.getAttribute('href') && link.getAttribute('href').startsWith('#')) {
+          e.preventDefault();
+          const target = document.querySelector(link.getAttribute('href'));
+          if (target) target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      // 🗂️ Tabs Controller
+      document.addEventListener('click', e => {
+        const trigger = e.target.closest('.vm-tab-trigger');
+        if (trigger) {
+          const container = trigger.closest('.vm-tabs-container');
+          if (container) {
+            container.querySelectorAll('.vm-tab-trigger').forEach(btn => {
+              btn.classList.remove('active');
+              btn.style.background = 'transparent';
+              btn.style.borderBottomColor = 'transparent';
+              btn.style.color = '#64748b';
+            });
+            trigger.classList.add('active');
+            trigger.style.background = '#6366f115';
+            trigger.style.borderBottomColor = '#6366f1';
+            trigger.style.color = '#6366f1';
+
+            container.querySelectorAll('.vm-tab-panel').forEach(panel => {
+              panel.style.display = 'none';
+            });
+            const targetId = trigger.getAttribute('data-target');
+            const targetPanel = container.querySelector('#' + targetId);
+            if (targetPanel) {
+              targetPanel.style.display = 'block';
+            }
+          }
+        }
+      });
+
+      // 🎬 Escenarios Interactivos Controller
+      document.querySelectorAll('.vm-escenario-container').forEach(container => {
+        const dataScript = container.querySelector('.vm-escenario-data');
+        if (!dataScript) return;
+        const steps = JSON.parse(dataScript.textContent);
+        
+        const charImg = container.querySelector('.vm-char-img');
+        const scenarioText = container.querySelector('.vm-scenario-text');
+        const feedbackBox = container.querySelector('.vm-feedback-box');
+        const choicesGrid = container.querySelector('.vm-choices-grid');
+        
+        function renderStep(stepId) {
+          const step = steps[stepId];
+          if (!step) return;
+          
+          charImg.src = step.personaje || 'https://illustrations.popsy.co/white/work-from-home.svg';
+          scenarioText.textContent = step.texto;
+          
+          if (step.feedback) {
+            feedbackBox.textContent = step.feedback;
+            feedbackBox.style.display = 'block';
+          } else {
+            feedbackBox.style.display = 'none';
+          }
+          
+          choicesGrid.innerHTML = '';
+          (step.opciones || []).forEach(op => {
+            const btn = document.createElement('button');
+            btn.className = 'vm-choice-btn';
+            btn.style.cssText = 'background: #ffffff; border: 1px solid #e2e8f0; padding: 24px; border-radius: 20px; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 16px; transition: all 0.2s ease; box-shadow: 0 4px 10px rgba(0,0,0,0.02);';
+            
+            btn.innerHTML = '<div style="width: 36px; height: 36px; border-radius: 10px; background: #6366f1; color: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1rem; box-shadow: 0 4px 10px #6366f133;">➜</div>' +
+              '<span style="font-weight: 700; color: #334155; font-size: 1.05rem; font-family: \'Outfit\', sans-serif; line-height: 1.2;">' + op.texto + '</span>';
+            
+            btn.addEventListener('mouseenter', () => {
+              btn.style.transform = 'translateY(-3px)';
+              btn.style.boxShadow = '0 10px 20px rgba(0,0,0,0.05)';
+              btn.style.borderColor = '#6366f188';
+            });
+            btn.addEventListener('mouseleave', () => {
+              btn.style.transform = 'none';
+              btn.style.boxShadow = '0 4px 10px rgba(0,0,0,0.02)';
+              btn.style.borderColor = '#e2e8f0';
+            });
+            
+            btn.addEventListener('click', () => {
+              btn.style.borderColor = '#6366f1';
+              btn.style.background = '#6366f108';
+              setTimeout(() => {
+                renderStep(op.nextId);
+              }, 250);
+            });
+            
+            choicesGrid.appendChild(btn);
+          });
+        }
+        
+        const startingKey = Object.keys(steps)[0] || 'inicio';
+        renderStep(startingKey);
+      });
+
+      // 🧠 Interactive Quiz System (Vanilla JS)
+      window.quizzesState = {};
+
+      document.addEventListener('click', function(e) {
+        var option = e.target.closest('.vm-quiz-option');
+        if (option) {
+          var blockId = option.getAttribute('data-block-id');
+          if (window.quizzesState[blockId] && window.quizzesState[blockId].answered) return;
+
+          var container = option.closest('.vm-quiz-container');
+          if (container) {
+            container.querySelectorAll('.vm-quiz-option').forEach(function(opt) {
+              opt.classList.remove('active');
+              opt.style.borderColor = 'rgba(15, 23, 42, 0.08)';
+              opt.style.background = '#ffffff';
+              var circle = opt.querySelector('.vm-quiz-option-circle');
+              if (circle) {
+                circle.style.background = '#f1f5f9';
+                circle.style.color = '#0f172a';
+              }
+            });
+
+            option.classList.add('active');
+            option.style.borderColor = '#6366f1';
+            option.style.background = '#6366f108';
+            
+            var selectedCircle = option.querySelector('.vm-quiz-option-circle');
+            if (selectedCircle) {
+              selectedCircle.style.background = '#6366f1';
+              selectedCircle.style.color = '#ffffff';
+            }
+
+            var submitBtn = container.querySelector('.vm-quiz-submit-btn');
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.style.background = '#6366f1';
+              submitBtn.style.color = '#ffffff';
+              submitBtn.style.cursor = 'pointer';
+              submitBtn.style.boxShadow = '0 6px 16px #6366f133';
+            }
+          }
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        var submitBtn = e.target.closest('.vm-quiz-submit-btn');
+        if (submitBtn) {
+          var blockId = submitBtn.getAttribute('data-block-id');
+          var container = submitBtn.closest('.vm-quiz-container');
+          if (container) {
+            var activeOption = container.querySelector('.vm-quiz-option.active');
+            if (!activeOption) return;
+
+            var isCorrect = activeOption.getAttribute('data-correct') === 'true';
+            var selectedIdx = activeOption.getAttribute('data-index');
+
+            window.quizzesState[blockId] = {
+              answered: true,
+              correct: isCorrect,
+              selectedIdx: parseInt(selectedIdx)
+            };
+
+            container.querySelectorAll('.vm-quiz-option').forEach(function(opt) {
+              opt.classList.add('disabled');
+              if (opt.getAttribute('data-correct') === 'true') {
+                opt.classList.add('correct-answer');
+                opt.style.borderColor = '#10b981';
+              } else {
+                opt.style.borderColor = 'rgba(15, 23, 42, 0.08)';
+              }
+            });
+
+            if (isCorrect) {
+              activeOption.classList.add('success');
+              activeOption.style.borderColor = '#10b981';
+              activeOption.style.background = 'rgba(16, 185, 129, 0.05)';
+            } else {
+              activeOption.classList.add('error');
+              activeOption.style.borderColor = '#ef4444';
+              activeOption.style.background = 'rgba(239, 68, 68, 0.05)';
+            }
+
+            submitBtn.style.display = 'none';
+
+            var feedbackBox = container.querySelector('.vm-quiz-feedback');
+            if (feedbackBox) {
+              feedbackBox.style.display = 'grid';
+              feedbackBox.style.background = isCorrect ? 'rgba(16, 185, 129, 0.04)' : 'rgba(239, 68, 68, 0.04)';
+              feedbackBox.style.borderColor = isCorrect ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+              
+              var iconEl = feedbackBox.querySelector('.vm-quiz-feedback-icon');
+              if (iconEl) {
+                iconEl.innerHTML = isCorrect ? '🏆' : '📚';
+                iconEl.style.background = isCorrect ? 'linear-gradient(135deg, #10b981, #059669)' : 'linear-gradient(135deg, #ef4444, #b91c1c)';
+              }
+              
+              var titleEl = feedbackBox.querySelector('.vm-quiz-feedback-title');
+              if (titleEl) {
+                titleEl.textContent = isCorrect ? '¡Maestría Alcanzada!' : 'Refuerzo de Enfoque';
+                titleEl.style.color = isCorrect ? '#10b981' : '#ef4444';
+              }
+            }
+
+            var quizBlocks = document.querySelectorAll('.vm-quiz-container');
+            var totalQuizzes = quizBlocks.length;
+            var correctAnswers = 0;
+            
+            for (var id in window.quizzesState) {
+              if (window.quizzesState[id].answered) {
+                if (window.quizzesState[id].correct) {
+                  correctAnswers++;
+                }
+              }
+            }
+            
+            if (totalQuizzes > 0) {
+              var overallScore = (correctAnswers / totalQuizzes) * 100;
+              reportLMSScore(overallScore);
+            }
+          }
+        }
+      });
+
+      document.addEventListener('click', function(e) {
+        var retryBtn = e.target.closest('.vm-quiz-retry-btn');
+        if (retryBtn) {
+          var blockId = retryBtn.getAttribute('data-block-id');
+          var container = retryBtn.closest('.vm-quiz-container');
+          if (container) {
+            window.quizzesState[blockId] = null;
+            delete window.quizzesState[blockId];
+
+            var feedbackBox = container.querySelector('.vm-quiz-feedback');
+            if (feedbackBox) {
+              feedbackBox.style.display = 'none';
+            }
+
+            container.querySelectorAll('.vm-quiz-option').forEach(function(opt) {
+              opt.classList.remove('active', 'success', 'error', 'correct-answer', 'disabled');
+              opt.style.borderColor = 'rgba(15, 23, 42, 0.08)';
+              opt.style.background = '#ffffff';
+              opt.style.color = '#1e293b';
+              var circle = opt.querySelector('.vm-quiz-option-circle');
+              if (circle) {
+                circle.style.background = '#f1f5f9';
+                circle.style.color = '#0f172a';
+              }
+            });
+
+            var submitBtn = container.querySelector('.vm-quiz-submit-btn');
+            if (submitBtn) {
+              submitBtn.style.display = 'block';
+              submitBtn.disabled = true;
+              submitBtn.style.background = '#cbd5e1';
+              submitBtn.style.color = '#94a3b8';
+              submitBtn.style.cursor = 'not-allowed';
+              submitBtn.style.boxShadow = 'none';
+            }
+          }
+        }
+      });
+
+      // Voice Over Observer
+      const audioObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const bloqueId = entry.target.id.replace('bloque_', '');
+            try {
+              const stateEl = document.getElementById('vm-state');
+              if (stateEl) {
+                const state = JSON.parse(decodeURIComponent(stateEl.textContent));
+                const bloque = state.find(b => b.id === bloqueId);
+                if (bloque && bloque.contenido?.audioVO) {
+                   if (window.currentAudio) window.currentAudio.pause();
+                   const audio = new Audio(bloque.contenido.audioVO);
+                   audio.volume = bloque.contenido.audioVolume || 0.5;
+                   audio.play().catch(e => console.log('Autoplay blocked'));
+                   window.currentAudio = audio;
+                }
+              }
+            } catch (e) {
+              console.log('Error playing audio VO:', e);
+            }
+          }
+        });
+      }, { threshold: 0.5 });
+
+      document.querySelectorAll('.bloque-container').forEach(b => {
+        const parent = b.parentElement;
+        if (parent && parent.id.startsWith('bloque_')) audioObserver.observe(parent);
+      });
+    </script>
+  </body></html>
