@@ -238,7 +238,7 @@
     async function loadTasks() {
       try {
         const token = localStorage.getItem('token') || '';
-        const response = await fetch(`/staging/tareas-ia/`, {
+        const response = await fetch(`/dev/tareas-ia/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {
@@ -453,7 +453,7 @@
         notas: newTask.notes
       };
 
-      const result = await apiCallTarea('POST', '/tareas-ia/', apiTask);
+      const result = await apiCallTarea('POST', '/dev/tareas-ia/', apiTask);
       if (result && result.id) {
         newTask.id = result.id;
         newTask.created_at = result.fecha_creacion;
