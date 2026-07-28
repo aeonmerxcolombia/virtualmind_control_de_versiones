@@ -1,0 +1,65 @@
+<script>
+  // Función para decodificar token JWT
+  function parseJwt(token) {
+    try {
+      const base64Url = token.split('.')[1];
+      const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      const jsonPayload = decodeURIComponent(
+        atob(base64).split('')
+          .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+          .join('')
+      );
+      return JSON.parse(jsonPayload);
+    } catch (e) {
+      console.error("Error decodificando token:", e);
+      return null;
+    }
+  }
+
+  // Función para validar si el usuario tiene un permiso
+  async function checkPermission(REQUIRED_PERMISSION) {
+    const TOKEN = localStorage.getItem('token');
+    if (!TOKEN) {
+      console.warn("No hay token disponible");
+      window.location.href = "https://gestordecursos.pegui.edu.co/";
+      return;
+    }
+
+    const payload = parseJwt(TOKEN);
+    if (!payload || !payload.user_id) {
+      console.warn("No se pudo obtener user_id del token");
+      window.location.href = "https://gestordecursos.pegui.edu.co/";
+      return;
+    }
+    const USER_UID = payload.user_id;
+
+    try {
+      const res = await fetch(
+        `https://gestordecursos.pegui.edu.co:8000/users/${USER_UID}/permissions`,
+        { headers: { 'Authorization': `Bearer ${TOKEN}` } }
+      );
+      if (!res.ok) throw new Error("Error HTTP " + res.status);
+
+      const data = await res.json();
+      const permisos = (data.permissions || []).map(p => p.name);
+
+      if (!permisos.includes(REQUIRED_PERMISSION)) {
+        console.warn("No autorizado para la vista:", REQUIRED_PERMISSION);
+        window.location.href = "https://gestordecursos.pegui.edu.co/";
+      } else {
+        console.log("✅ Permiso OK:", REQUIRED_PERMISSION);
+        // Si quieres mostrar algo oculto:
+        const viewElement = document.getElementById(REQUIRED_PERMISSION);
+        if (viewElement) viewElement.style.display = "block";
+      }
+    } catch (error) {
+      console.error("Error consultando permisos:", error);
+      window.location.href = "https://gestordecursos.pegui.edu.co/";
+    }
+  }
+
+  // Ejemplo de uso en cada vista
+  // Cambia el nombre según el permiso que corresponda
+  checkPermission("nombre_permiso");
+</script>
+
