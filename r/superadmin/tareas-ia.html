@@ -238,7 +238,7 @@
     async function loadTasks() {
       try {
         const token = localStorage.getItem('token') || '';
-        const response = await fetch(`/staging/tareas-ia/`, {
+        const response = await fetch(`/tareas-ia/`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         if (response.ok) {
