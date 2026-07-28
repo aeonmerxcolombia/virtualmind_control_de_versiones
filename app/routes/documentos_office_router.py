@@ -53,7 +53,7 @@ router = APIRouter(prefix="/documentos-office", tags=["Documentos Office"])
 
 DOCUMENTOS_DIR = "/home/ubuntu/backend/documentos/archivos"
 os.makedirs(DOCUMENTOS_DIR, exist_ok=True)
-ONLYOFFICE_SECRET = "pQgLEoIAyJEVcFrHkw5OoL6i6htHMs5Q"
+ONLYOFFICE_SECRET = "RB8txOn8JMLaVi77nxf9NYj1NYgSILsu"
 
 
 def get_db():

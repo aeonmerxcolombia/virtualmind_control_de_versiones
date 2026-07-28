@@ -53,7 +53,9 @@ from app.routes.etapa_router import router as etapa_router
 from app.routes.cronograma_router import router as cronograma_router
 from app.routes import notification_router
 from app.routes.author_content_form_router import router as author_content_form_router
-from app.routes.instructional_design_form_router import router as instructional_design_form_router
+from app.routes.instructional_design_form_router import (
+    router as instructional_design_form_router,
+)
 from app.routes import resource_router
 from app.routes import bitacora_router
 from app.routes import contact_router
@@ -84,6 +86,15 @@ from app.routes.articulate_router import router as articulate_router
 # === BIBLIOTECA DE DOCUMENTOS ===
 from app.routes.biblioteca_router import router as biblioteca_router
 
+# === BANCO DE LIBROS MARC 21 ===
+from app.routes.libro_marc_router import router as libro_marc_router
+
+# === BANCO DE PREGUNTAS ===
+from app.routes.banco_preguntas_router import router as banco_preguntas_router
+
+# === ENCUESTAS ===
+from app.routes.encuestas_router import router as encuestas_router
+
 # === RRHH ===
 from app.routes.rrhh_router import router as rrhh_router
 
@@ -95,7 +106,9 @@ from app.auth.voice_router import router as voice_router
 from app.auth.webauthn_router import router as webauthn_router
 
 # === NUEVO: ROUTER DE PARTICIPANTES DEL PROYECTO ===
-from app.routes.proyecto_participantes_router import router as proyecto_participantes_router
+from app.routes.proyecto_participantes_router import (
+    router as proyecto_participantes_router,
+)
 
 # === NUEVO: VENCIMIENTOS Y AMPLIACIÓN DE TAREAS ===
 from app.routes.vencimiento_router import router as vencimiento_router
@@ -105,6 +118,12 @@ from app.routes.videocast_router import router as videocast_router
 
 # === GLOBAL SEARCH ===
 from app.routes.search_router import router as search_router
+
+# === GEMINI LIVE VOICE PROXY ===
+from app.routes.gemini_live_router import router as gemini_live_router
+
+# === PWA OFFLINE SYNC ===
+from app.routes.sync_router import router as sync_router
 
 # === AGENTIC OS - COLMENA ===
 from app.colmena.router import router as colmena_router
@@ -117,6 +136,7 @@ USER = "admin"
 PASSWORD = "Babalon510.1.2.3.4.5.6.7.8_1"
 security = HTTPBasic()
 
+
 def auth(credentials: HTTPBasicCredentials = Depends(security)):
     correct_user = secrets.compare_digest(credentials.username, USER)
     correct_pass = secrets.compare_digest(credentials.password, PASSWORD)
@@ -128,16 +148,25 @@ def auth(credentials: HTTPBasicCredentials = Depends(security)):
         )
     return True
 
+
 import asyncio
 from contextlib import asynccontextmanager
-from app.colmena.evolution import SelfHealingAgent, ProfilerAgent, NightlySelfPlayArena, meta_factoria, finops
+from app.colmena.evolution import (
+    SelfHealingAgent,
+    ProfilerAgent,
+    NightlySelfPlayArena,
+    meta_factoria,
+    finops,
+)
 from app.colmena.orchestrator import event_bus
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     from app.colmena.router import lymphocyte, scheduler, hibernator, rotator
     from app.services.hive_orchestrator import hive
     import logging
+
     logger = logging.getLogger("main.lifespan")
 
     hive.set_event_bus(event_bus)
@@ -146,19 +175,29 @@ async def lifespan(app: FastAPI):
     print("[COLMENA] Inicializando Agentic OS v5.0 - Enjambre de 31 Agentes")
     print("[COLMENA] ========================================")
     print("[COLMENA] 🟢 despachador_colmena   → Dispatcher (enrutador de comandos)")
-    print("[COLMENA] 🟢 meta_factoria         → MetaFactoria (ciclo de vida de agentes)")
-    print("[COLMENA] 🟢 self_play             → NightlySelfPlayArena (simulación 03:00 AM)")
+    print(
+        "[COLMENA] 🟢 meta_factoria         → MetaFactoria (ciclo de vida de agentes)"
+    )
+    print(
+        "[COLMENA] 🟢 self_play             → NightlySelfPlayArena (simulación 03:00 AM)"
+    )
     print("[COLMENA] 🟢 linfocito             → Lymphocyte (inmunología IP)")
     print("[COLMENA] 🟢 shadow_guardrail      → ShadowGuardrail (safety semántico)")
     print("[COLMENA] 🟢 insecto_planificador  → InsectoPlanificador (telemetría HW)")
-    print("[COLMENA] 🟢 consolidacion_sinaptica → AgentSemanticGraph (memoria de éxitos)")
+    print(
+        "[COLMENA] 🟢 consolidacion_sinaptica → AgentSemanticGraph (memoria de éxitos)"
+    )
     print("[COLMENA] 🟢 adn_criptografico     → CryptoAdnGuard (firma de código)")
-    print("[COLMENA] 🟢 hibernacion_sinaptica → HibernadorSinaptico (SQLite persistencia)")
+    print(
+        "[COLMENA] 🟢 hibernacion_sinaptica → HibernadorSinaptico (SQLite persistencia)"
+    )
     print("[COLMENA] 🟢 finops                → FinOpsAgent (tracking de costos API)")
     print("[COLMENA] 🟢 desarrollador_autosanador → SelfHealingAgent (auto-parchado)")
     print("[COLMENA] 🟢 perfilado_genetico    → ProfilerAgent (optimización NumPy)")
     print("[COLMENA] ========================================")
-    print("[COLMENA] 🐝 HiveOrchestrator      → Cola de tareas entre agentes + polling sistema")
+    print(
+        "[COLMENA] 🐝 HiveOrchestrator      → Cola de tareas entre agentes + polling sistema"
+    )
     print("[COLMENA] 🐝 EventBus persistente  → Eventos en SQLite para trazabilidad")
 
     async def hive_event_consumer(event):
@@ -170,15 +209,21 @@ async def lifespan(app: FastAPI):
 
         # MetaFactoria: si una tarea de sistema falla, reintentar
         if event_type == "task_failed" and target and target.startswith("sistema_"):
-            logger.info(f"[HIVE_CONSUMER] MetaFactoria detectó fallo en {target} tarea {task_id}")
+            logger.info(
+                f"[HIVE_CONSUMER] MetaFactoria detectó fallo en {target} tarea {task_id}"
+            )
 
         # Linfocito: auditar todas las tareas
         if event_type.startswith("task_"):
-            logger.info(f"[HIVE_CONSUMER] [AUDIT] {source} -> {target}: {event_type} (task_id={task_id})")
+            logger.info(
+                f"[HIVE_CONSUMER] [AUDIT] {source} -> {target}: {event_type} (task_id={task_id})"
+            )
 
         # Consolidacion sinaptica: guardar experiencias exitosas
         if event_type == "task_completed" and outcome == "completed":
-            logger.info(f"[HIVE_CONSUMER] Experiencia exitosa registrada: {target} tarea {task_id}")
+            logger.info(
+                f"[HIVE_CONSUMER] Experiencia exitosa registrada: {target} tarea {task_id}"
+            )
 
     event_bus.register_consumer(hive_event_consumer)
 
@@ -190,9 +235,13 @@ async def lifespan(app: FastAPI):
         asyncio.create_task(ProfilerAgent.profile_loop(60), name="perfilador"),
         asyncio.create_task(NightlySelfPlayArena.scheduler_loop(), name="selfplay"),
         asyncio.create_task(finops.report_loop(finops, 300), name="finops"),
-        asyncio.create_task(hive.poll_pending_system_tasks(interval=15), name="hive_poller"),
+        asyncio.create_task(
+            hive.poll_pending_system_tasks(interval=15), name="hive_poller"
+        ),
     ]
-    print(f"[COLMENA] {len(tasks)} loops background activos. Enjambre interconectado funcional.")
+    print(
+        f"[COLMENA] {len(tasks)} loops background activos. Enjambre interconectado funcional."
+    )
     print("=" * 60)
     yield
     print("[COLMENA] Deteniendo agentes de sistema...")
@@ -202,6 +251,7 @@ async def lifespan(app: FastAPI):
         t.cancel()
     await asyncio.gather(*tasks, return_exceptions=True)
     print("[COLMENA] Enjambre detenido.")
+
 
 app = FastAPI(
     title="Virtualmind API",
@@ -214,86 +264,154 @@ app = FastAPI(
 
 # === RUTAS PÚBLICAS - Permiten acceso sin token ===
 PUBLIC_PATHS = {
-    "/", "/docs", "/openapi.json",
-    "/auth/login", "/auth/register", "/auth/google/callback", "/auth/facebook/callback",
-    "/auth/request-password-reset", "/auth/verify-password-reset-code", "/auth/reset-password-confirm",
+    "/",
+    "/docs",
+    "/openapi.json",
+    "/auth/login",
+    "/auth/register",
+    "/auth/google/callback",
+    "/auth/facebook/callback",
+    "/auth/request-password-reset",
+    "/auth/verify-password-reset-code",
+    "/auth/reset-password-confirm",
     "/auth/verify-2fa",
-    "/auth/face/register", "/auth/face/login", "/auth/face/status",
-    "/auth/voice/register", "/auth/voice/login", "/auth/voice/status",
-    "/auth/webauthn/register/begin", "/auth/webauthn/register/complete",
-    "/auth/webauthn/login/begin", "/auth/webauthn/login/complete",
+    "/auth/face/register",
+    "/auth/face/login",
+    "/auth/face/status",
+    "/auth/voice/register",
+    "/auth/voice/login",
+    "/auth/voice/status",
+    "/auth/webauthn/register/begin",
+    "/auth/webauthn/register/complete",
+    "/auth/webauthn/login/begin",
+    "/auth/webauthn/login/complete",
     "/auth/webauthn/status",
     "/auth/activate-client",
-    "/ai/health", "/ai/ollama/health", "/ollama/health",
+    "/ai/health",
+    "/ai/ollama/health",
+    "/ollama/health",
     "/config/login-bg",
-    "/static", "/static/",
-    "/login.html", "/register", "/cambiarclave.html", "/accept-terms.html",
+    "/static",
+    "/static/",
+    "/login.html",
+    "/register",
+    "/cambiarclave.html",
+    "/accept-terms.html",
     "/onlyoffice-crear.html",
-    "/documentos", "/documentos/", "/documentos/office/", "/documentos/office",
-    "/video/", "/video",
+    "/documentos",
+    "/documentos/",
+    "/documentos/office/",
+    "/documentos/office",
+    "/video/",
+    "/video",
     # Rutas OnlyOffice
-    "/documentos-office/archivo", "/documentos-office/archivo/",
-    "/documentos-office/callback", "/documentos-office/callback/",
-
+    "/documentos-office/archivo",
+    "/documentos-office/archivo/",
+    "/documentos-office/callback",
+    "/documentos-office/callback/",
     # Rutas comunes frontend
-    "/assets/", "/js/", "/css/", "/images/", "/fonts/",
-    "/users/", "/users",
-    "/profiles/", "/profiles",
-    "/roles/", "/roles",
-    "/permissions/", "/permissions",
-    "/notifications/", "/notifications",
-    "/modules/", "/modules",
-    "/tareas/", "/tareas",
-    "/tripo3d/model", "/tripo3d/model/",
-    "/ws/agent", "/ws/agent/",
-    "/colmena/health", "/colmena/permissions", "/colmena/",
-    "/chat/", "/chat",
-    "/fases/", "/fases",
-    "/etapas/", "/etapas",
-    "/unidades/", "/unidades",
-    "/projects/", "/projects",
-    "/folders/", "/folders",
-    "/archivos/", "/archivos",
-    "/competencias/", "/competencias",
-    "/study-plans/", "/study-plans",
-    "/learning-activities/", "/learning-activities",
-    "/evaluaciones/", "/evaluaciones",
-    "/bitacora/", "/bitacora",
-    "/config/", "/config",
-    "/clients/", "/clients",
-    "/solicitudes/", "/solicitudes",
-    "/audits/", "/audits",
-    "/courses/", "/courses",
-    "/units/", "/units",
-    "/crm/", "/crm",
-    "/generaraudios/", "/generaraudios",
-    "/podcast/", "/podcast",
-    "/tareas-ia/", "/tareas-ia",
-    "/orquestador-ia/disparar", "/orquestador-ia/",
-    "/agentes-rol/", "/agentes-rol",
-    "/agentic-os/", "/agentic-os",
-    "/logs/", "/logs",
-    "/recursos/", "/recursos",
-    "/contacto/", "/contacto",
-
+    "/assets/",
+    "/js/",
+    "/css/",
+    "/images/",
+    "/fonts/",
+    "/users/",
+    "/users",
+    "/profiles/",
+    "/profiles",
+    "/roles/",
+    "/roles",
+    "/permissions/",
+    "/permissions",
+    "/notifications/",
+    "/notifications",
+    "/modules/",
+    "/modules",
+    "/tareas/",
+    "/tareas",
+    "/tripo3d/model",
+    "/tripo3d/model/",
+    "/ws/agent",
+    "/ws/agent/",
+    "/colmena/health",
+    "/colmena/permissions",
+    "/colmena/",
+    "/chat/",
+    "/chat",
+    "/fases/",
+    "/fases",
+    "/etapas/",
+    "/etapas",
+    "/unidades/",
+    "/unidades",
+    "/projects/",
+    "/projects",
+    "/folders/",
+    "/folders",
+    "/archivos/",
+    "/archivos",
+    "/competencias/",
+    "/competencias",
+    "/study-plans/",
+    "/study-plans",
+    "/learning-activities/",
+    "/learning-activities",
+    "/evaluaciones/",
+    "/evaluaciones",
+    "/bitacora/",
+    "/bitacora",
+    "/config/",
+    "/config",
+    "/clients/",
+    "/clients",
+    "/solicitudes/",
+    "/solicitudes",
+    "/audits/",
+    "/audits",
+    "/courses/",
+    "/courses",
+    "/units/",
+    "/units",
+    "/crm/",
+    "/crm",
+    "/generaraudios/",
+    "/generaraudios",
+    "/podcast/",
+    "/podcast",
+    "/tareas-ia/",
+    "/tareas-ia",
+    "/orquestador-ia/disparar",
+    "/orquestador-ia/",
+    "/agentes-rol/",
+    "/agentes-rol",
+    "/agentic-os/",
+    "/agentic-os",
+    "/logs/",
+    "/logs",
+    "/recursos/",
+    "/recursos",
+    "/contacto/",
+    "/contacto",
     # === RUTAS ARTICULATE (Sin validación de token) ===
-    "/articulate/", "/articulate",
-
+    "/articulate/",
+    "/articulate",
     # Biblioteca de documentos
-    "/biblioteca/", "/biblioteca",
-
+    "/biblioteca/",
+    "/biblioteca",
     # === NUEVO: RUTAS DE WHISPER PÚBLICAS ===
-    "/whisper/", "/whisper",
-
+    "/whisper/",
+    "/whisper",
     # === NUEVO: RUTAS DE PARTICIPANTES PÚBLICAS FRONTEXT COMPATIBLE ===
-    "/participantes", "/participantes/",
-
+    "/participantes",
+    "/participantes/",
     # Vencimientos (público para cron)
-    "/vencimientos/", "/vencimientos",
-
+    "/vencimientos/",
+    "/vencimientos",
     # RRHH
-    "/rrhh", "/rrhh/",
+    "/rrhh",
+    "/rrhh/",
 }
+
 
 @app.middleware("http")
 async def auth_middleware(request: Request, call_next):
@@ -326,22 +444,24 @@ async def auth_middleware(request: Request, call_next):
     if not token:
         print(f"[AUTH] No token provided for path: {path}")
         return JSONResponse(
-            status_code=401,
-            content={"detail": "Token de autenticación requerido"}
+            status_code=401, content={"detail": "Token de autenticación requerido"}
         )
 
     from app.auth.jwt_handler import decodeJWT
+
     payload = decodeJWT(token)
     if not payload:
         print(f"[AUTH] Invalid/expired token for path: {path}, token: {token[:50]}...")
         return JSONResponse(
-            status_code=401,
-            content={"detail": "Token inválido o expirado"}
+            status_code=401, content={"detail": "Token inválido o expirado"}
         )
 
-    print(f"[AUTH] Token valid for path: {path}, user: {payload.get('sub')}, payload: {payload}")
+    print(
+        f"[AUTH] Token valid for path: {path}, user: {payload.get('sub')}, payload: {payload}"
+    )
     request.state.user = payload
     return await call_next(request)
+
 
 origins = ["*"]
 
@@ -353,16 +473,21 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
 @app.middleware("http")
 async def ip_blacklist_middleware(request: Request, call_next):
     from app.ip_blacklist import is_ip_blocked
+
     client_ip = request.client.host if request.client else None
     if client_ip and is_ip_blocked(client_ip):
-        return JSONResponse(status_code=403, content={"detail": "Acceso denegado: IP bloqueada"})
+        return JSONResponse(
+            status_code=403, content={"detail": "Acceso denegado: IP bloqueada"}
+        )
     response = await call_next(request)
-    response.headers['X-Frame-Options'] = 'ALLOWALL'
-    response.headers['Content-Security-Policy'] = "frame-ancestors *"
+    response.headers["X-Frame-Options"] = "ALLOWALL"
+    response.headers["Content-Security-Policy"] = "frame-ancestors *"
     return response
+
 
 BASE_DIR = os.getcwd()
 STATIC_DIR = os.path.join(BASE_DIR, "static")
@@ -372,34 +497,47 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 app.mount("/audios", StaticFiles(directory="/home/ubuntu/audios"), name="audios")
 
 routers = [
-    auth_router, users.router, chat.router,
-    permission_router, role_router,
-    folder_router, archivo_router, mensaje_router.router,
-    config_routes.router, bulk_users.router, chat_cliente.router,
-    generaraudios.router, log_router.router, profiles_router,
+    auth_router,
+    users.router,
+    chat.router,
+    permission_router,
+    role_router,
+    folder_router,
+    archivo_router,
+    mensaje_router.router,
+    config_routes.router,
+    bulk_users.router,
+    chat_cliente.router,
+    generaraudios.router,
+    log_router.router,
+    profiles_router,
     client_router,
-    podcast_router.router, competencia_router,
-    solicitud_router, password_recovery_router,
-    reset_password_confirm_router, project_router,
-    study_plan_router.router, module_router.router,
-    unit_router.router, learning_activity_router,
-    tarea_router, evaluacion_router.router,
+    podcast_router.router,
+    competencia_router,
+    solicitud_router,
+    password_recovery_router,
+    reset_password_confirm_router,
+    project_router,
+    study_plan_router.router,
+    module_router.router,
+    unit_router.router,
+    learning_activity_router,
+    tarea_router,
+    evaluacion_router.router,
     document_router.router,
-    fase_router, etapa_router, cronograma_router,
+    fase_router,
+    etapa_router,
+    cronograma_router,
     notification_router.router,
     author_content_form_router,
     instructional_design_form_router,
     video_router,
-
     # === REGISTRO DEL ROUTER ARTICULATE ===
     articulate_router,
-
     # === REGISTRO DEL NUEVO ROUTER DE WHISPER ===
     whisper_router,
-
     # === REGISTRO DEL NUEVO ROUTER DE PARTICIPANTES ===
     proyecto_participantes_router,
-
     # === AUTENTICACIÓN POR VOZ Y HUELLA ===
     voice_router,
     webauthn_router,
@@ -434,20 +572,28 @@ app.include_router(colmena_router)
 app.include_router(agentic_os_router)
 app.include_router(diagnostico_router)
 app.include_router(biblioteca_router)
+app.include_router(libro_marc_router)
+app.include_router(banco_preguntas_router)
+app.include_router(encuestas_router)
 app.include_router(rrhh_router)
 app.include_router(vencimiento_router)
 app.include_router(ip_blacklist_router)
 app.include_router(clonar_voz_router)
 app.include_router(videocast_router)
 app.include_router(search_router)
+app.include_router(gemini_live_router)
+app.include_router(sync_router)
+
 
 @app.get("/")
 def read_root():
     return {"message": "API de Virtualmind funcionando"}
 
+
 @app.get("/docs", response_class=HTMLResponse)
 def swagger_docs():
     return get_swagger_ui_html(openapi_url="/openapi.json", title="Swagger UI")
+
 
 @app.get("/openapi.json")
 def openapi_json():

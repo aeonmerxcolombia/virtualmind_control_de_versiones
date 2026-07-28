@@ -1,12 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+env/
+venv/
+
+# Env
 .env
 .env.local
 
-# Three.js vendored copies (have their own .git)
-r/*/animaciones3d/three.js/
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+nohup.out
+frontend.log
+
+# Uploads / Data
+uploads/
+documentos/archivos/
+static/
 
 # Secrets
 r/superadmin/i.a/clave.txt
 
-# Large log files
-frontend.log
-nohup.out
+# Three.js
+r/*/animaciones3d/three.js/
+
+# Node
+node_modules/

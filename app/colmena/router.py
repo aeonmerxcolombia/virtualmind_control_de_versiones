@@ -240,6 +240,25 @@ async def colmena_nlu(req: NLURequest, token: str = Depends(get_token_from_heade
     context_history = _nlu_contexts[ctx_id][-5:]
     history_str = "\n".join(context_history) if context_history else "Sin historial."
 
+    # Cargar contexto de archivos MD para el agente
+    md_context = ""
+    try:
+        import os
+
+        md_files = [
+            "/home/william/docs/colmena-architecture.md",
+            "/home/william/docs/colmena_admin_requirements.md",
+            "/home/william/docs/api-endpoints.md",
+            "/home/william/colmena/promtp_maestro.md",
+        ]
+        for md_file in md_files:
+            if os.path.exists(md_file):
+                with open(md_file, "r", encoding="utf-8") as f:
+                    content = f.read()[:2000]  # Limitar a 2000 chars por archivo
+                    md_context += f"\n--- {os.path.basename(md_file)} ---\n{content}\n"
+    except Exception as e:
+        print(f"[NLU] Error cargando MD context: {e}")
+
     nlu_prompt = (
         f"Eres un asistente NLU experto en la plataforma VirtualMind LMS. "
         f"El usuario con rol '{role}' ha escrito un comando en lenguaje natural. "
@@ -247,7 +266,14 @@ async def colmena_nlu(req: NLURequest, token: str = Depends(get_token_from_heade
         f"1. CORREGIR errores ortográficos y tipográficos\n"
         f"2. ENTENDER la intención del usuario\n"
         f"3. ELEGIR la herramienta correcta de las disponibles\n"
-        f"4. EXTRAER los parámetros de la herramienta\n\n"
+        f"4. USAR el contexto de la arquitectura del sistema para entender las capacidades\n"
+    )
+
+    if md_context:
+        nlu_prompt += f"\n\nCONTEXTO DEL SISTEMA (de archivos MD):\n{md_context}\n"
+
+    nlu_prompt += (
+        f"5. EXTRAER los parámetros de la herramienta\n\n"
         f"HISTORIAL DE LA CONVERSACIÓN:\n{history_str}\n\n"
         f"HERRAMIENTAS DISPONIBLES PARA ROL '{role}':\n{tools_json}\n\n"
         f'COMANDO DEL USUARIO: "{text}"\n\n'

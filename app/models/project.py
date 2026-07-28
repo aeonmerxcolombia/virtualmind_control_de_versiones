@@ -1,5 +1,14 @@
 from sqlalchemy import (
-    Column, BigInteger, String, Date, Text, DECIMAL, Boolean, DateTime, ForeignKey, func
+    Column,
+    BigInteger,
+    String,
+    Date,
+    Text,
+    DECIMAL,
+    Boolean,
+    DateTime,
+    ForeignKey,
+    func,
 )
 from app.database.db import Base
 from sqlalchemy.orm import relationship
@@ -9,9 +18,6 @@ class Project(Base):
     __tablename__ = "projects"
 
     id = Column(BigInteger, primary_key=True, autoincrement=True)
-    # Nueva relación con Fase
-    fase_id = Column(BigInteger, ForeignKey("fases.id"), nullable=True)
-    fase = relationship("Fase", back_populates="proyectos")
     name = Column(String(255), nullable=False)
     client_id = Column(String(255), ForeignKey("usuarios.uid"), nullable=False)
     codigo_referencia = Column(String(100))
@@ -73,12 +79,32 @@ class Project(Base):
     horas_actividades_aprendizaje = Column(DECIMAL(7, 2))
     observaciones = Column(Text)
 
-    ultima_actualizacion = Column(DateTime, server_default=func.now(), onupdate=func.now())
+    ultima_actualizacion = Column(
+        DateTime, server_default=func.now(), onupdate=func.now()
+    )
 
     etapa = Column(String(255), nullable=True)
+    fase_id = Column(BigInteger, ForeignKey("fases.id"), nullable=True)
 
+    fases = relationship(
+        "Fase",
+        back_populates="project",
+        cascade="all, delete-orphan",
+        foreign_keys="Fase.project_id",
+    )
     documents = relationship("Document", back_populates="project")
-    cronograma = relationship("Cronograma", back_populates="project", uselist=False, cascade="all, delete-orphan")
+    cronograma = relationship(
+        "Cronograma",
+        back_populates="project",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
     tareas = relationship("Tarea", back_populates="project")
-    author_content_forms = relationship("AuthorContentForm", back_populates="project", cascade="all, delete-orphan")
-    instructional_design_forms = relationship("InstructionalDesignForm", back_populates="project", cascade="all, delete-orphan" )
+    author_content_forms = relationship(
+        "AuthorContentForm", back_populates="project", cascade="all, delete-orphan"
+    )
+    instructional_design_forms = relationship(
+        "InstructionalDesignForm",
+        back_populates="project",
+        cascade="all, delete-orphan",
+    )

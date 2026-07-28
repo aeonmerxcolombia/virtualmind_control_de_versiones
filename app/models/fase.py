@@ -1,5 +1,5 @@
 # app/models/fase.py
-from sqlalchemy import Column, BigInteger, String, Integer # <-- Agregamos Integer
+from sqlalchemy import Column, BigInteger, String, Integer, ForeignKey
 from sqlalchemy.orm import relationship
 from app.database.db import Base
 
@@ -10,21 +10,18 @@ class Fase(Base):
     id = Column(BigInteger, primary_key=True, autoincrement=True)
     nombre = Column(String(255), nullable=False)
     descripcion = Column(String(500), nullable=True)
-    orden = Column(Integer, nullable=False, default=0) # <-- Campo orden agregado
+    orden = Column(Integer, nullable=False, default=0)
+    project_id = Column(
+        BigInteger, ForeignKey("projects.id"), nullable=False, index=True
+    )
 
-    # Una fase → muchas etapas
-    # Se usa el nombre de la clase como string para evitar importaciones circulares
     etapas = relationship(
         "Etapa",
         back_populates="fase",
         cascade="all, delete-orphan",
-        order_by="Etapa.orden" # <-- Ordenar etapas por el campo 'orden' por defecto
+        order_by="Etapa.orden",
     )
 
-    proyectos = relationship(
-        "Project",                 # nombre del modelo que apunta a esta tabla
-        back_populates="fase",    # debe coincidir con `back_populates` en Project
-        cascade="all, delete-orphan"
-    )
+    project = relationship("Project", back_populates="fases", foreign_keys=[project_id])
+
     tareas = relationship("Tarea", back_populates="fase", cascade="all, delete-orphan")
-
